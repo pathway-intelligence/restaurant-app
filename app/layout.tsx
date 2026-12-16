@@ -1,32 +1,49 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { BusinessSwitcher } from "@/components/business-switcher";
-import { SidebarNav } from "@/components/sidebar-nav";
-import { currentBusiness } from "@/lib/current-business";
-import { listBusinesses } from "@/lib/db";
+import localFont from "next/font/local";
+import { getAppContext } from "@/lib/current-context";
+import { AppShell } from "@/components/app-shell";
 import "./globals.css";
 
+const inter = localFont({
+  src: "../public/fonts/inter.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
+});
+
+const interTight = localFont({
+  src: "../public/fonts/inter-tight.woff2",
+  variable: "--font-inter-tight",
+  weight: "100 900",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: { default: "Restaurant app", template: "%s · Restaurant app" },
+  title: "Pathway · Purchasing & Inventory",
+  description:
+    "Restaurant purchasing, invoice ingestion, and live data health.",
 };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const business = await currentBusiness();
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const ctx = await getAppContext();
 
   return (
-    <html lang="en">
-      <head>
-        <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossOrigin="" />
-        <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossOrigin="" />
-      </head>
-      <body>
-        <div className="app">
-          <aside className="sidebar">
-            <BusinessSwitcher businesses={listBusinesses()} current={business} />
-            <SidebarNav />
-          </aside>
-          <main className="main">{children}</main>
-        </div>
+    <html lang="en" className={`${inter.variable} ${interTight.variable}`}>
+      <body className="antialiased">
+        <AppShell
+          persona={ctx.persona}
+          business={ctx.business}
+          rawCounts={ctx.rawCounts}
+          appNow={ctx.appNow}
+        >
+          {children}
+        </AppShell>
       </body>
     </html>
   );
