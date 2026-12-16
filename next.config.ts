@@ -4,7 +4,13 @@ const nextConfig: NextConfig = {
   agentRules: false,
   devIndicators: false,
   async redirects() {
-    return [{ source: "/", destination: "/invoices", permanent: false }];
+    return [
+      {
+        source: "/",
+        destination: "/issues",
+        permanent: false,
+      },
+    ];
   },
 };
 
